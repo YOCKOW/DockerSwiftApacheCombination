@@ -23,6 +23,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y git zsh libxml2-utils
+      - name: Install gh-helper
+        uses: YOCKOW/gh-helper@v1
       - name: Create Token
         uses: actions/create-github-app-token@v3
         id: app-token
@@ -98,6 +100,9 @@ jobs:
 
             if [[ -z "$updateSummary" ]]; then
               echo "::notice::'${GIT_REMOTE_NAME}/${BASE_BRANCH}' is up-to-date."
+              if gh-helper remote-branch-exists --remote "$GIT_REMOTE_NAME" "$AUTO_UPDATE_BRANCH" --exit-code; then
+                git push "$GIT_REMOTE_NAME" --delete "$AUTO_UPDATE_BRANCH"
+              fi
               exit 0
             fi
           }
@@ -122,26 +127,9 @@ jobs:
           }
           echo '::endgroup::'
 
-          echo '::group::Waiting for checks passing...'
+          echo '::group::Merging PR after checks passing...'
           {
-            sleep 10
-            gh pr checks --watch --fail-fast "$newPRURL"
-          }
-          echo '::endgroup::'
-
-          echo '::group::Merging PR...'
-          {
-            declare checksState="UNEXPECTED"
-            checksState="$(gh pr checks --json state --jq '.[].state' "$newPRURL" | sort -u | xargs)"
-
-            if ! [[ "${(U)checksState}" =~ ^(SKIPPED[[:space:]]+)?SUCCESS$ ]]; then
-              echo "::error::Test(s) Failed. (State: ${checksState})"
-              gh pr checks "$newPRURL"
-              exit 1
-            fi
-
-            gh pr merge --merge --delete-branch "$newPRURL"
-
+            gh-helper merge-pr "$newPRURL" --fail-fast -- --delete-branch
             echo "auto-update-pr-url=${newPRURL}" >>"$GITHUB_OUTPUT"
             echo 'updated=true' >>"$GITHUB_OUTPUT"
           }
