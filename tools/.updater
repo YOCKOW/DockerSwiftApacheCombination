@@ -310,7 +310,7 @@ function commit-if-necessary() {
   declare -r uDate=$(date '+%Y/%m/%d %H:%M:%S%z')
   set -x
   git add $targetFilePaths
-  git commit --message "$commitMessage"$'\n\n'"(Committed by script at ${uDate}.)"
+  gh-helper create-verified-commit --message "$commitMessage"$'\n\n'"(Committed by script at ${uDate}.)"
   { set +x; } 2>/dev/null
 }
 
