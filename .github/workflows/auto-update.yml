@@ -84,6 +84,7 @@ jobs:
             git fetch "${GIT_REMOTE_NAME}" "${BASE_BRANCH}"
             git checkout "${GIT_REMOTE_NAME}/${BASE_BRANCH}"
             git checkout -b "${AUTO_UPDATE_BRANCH}"
+            git config "branch.${AUTO_UPDATE_BRANCH}.remote" "${GIT_REMOTE_NAME}"
             git merge "${GIT_REMOTE_NAME}/${MAIN_BRANCH}"
           }
           echo '::endgroup::'
