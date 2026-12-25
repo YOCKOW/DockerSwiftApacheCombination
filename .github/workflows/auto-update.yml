@@ -85,7 +85,11 @@ jobs:
             git checkout "${GIT_REMOTE_NAME}/${BASE_BRANCH}"
             git checkout -b "${AUTO_UPDATE_BRANCH}"
             git config "branch.${AUTO_UPDATE_BRANCH}.remote" "${GIT_REMOTE_NAME}"
-            git merge "${GIT_REMOTE_NAME}/${MAIN_BRANCH}"
+
+            if ! git diff --exit-code --quiet "${GIT_REMOTE_NAME}/${MAIN_BRANCH}..HEAD"; then
+              git merge --no-ff --no-commit "${GIT_REMOTE_NAME}/${MAIN_BRANCH}"
+              gh-helper create-verified-commit --message "Merge remote-tracking branch '${GIT_REMOTE_NAME}/${MAIN_BRANCH}' into ${AUTO_UPDATE_BRANCH}"$'\n\n'"(Committed by @${GIT_USER_NAME} at $(date '+%Y/%m/%d %H:%M:%S%z').)"
+            fi
           }
           echo '::endgroup::'
 
@@ -122,6 +126,8 @@ jobs:
 
             set +e
             for aURL in ${(f)stalePRs}; do
+              # Leave a comment on the stale PR.
+              # The PR must have been closed already above.
               gh pr comment "$aURL" --body "New PR: $newPRURL"
             done
             set -e
