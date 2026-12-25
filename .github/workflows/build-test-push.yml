@@ -147,6 +147,7 @@ jobs:
       OPENSSL_VERSION: "4.1.1" # https://openssl-library.org/source/
       PCRE2_VERSION: "10.50" # http://www.pcre2.org
       ZLIB_VERSION: "1.4" # https://zlib.net
+      SKIP_RELEASE: ${{ steps.skip-release.outputs.result }}
       FORCE_PUSH: ${{ steps.determine-force-push.outputs.result }}
       BASE_OS_IMAGES: |
         [
@@ -274,6 +275,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           TAG_SUFFIXES: ${{ needs.constants.outputs.DOCKER_TAG_NAME_SUFFIXES }}
           APACHE_HTTP_SERVER_VERSION: ${{ needs.constants.outputs.APACHE_HTTP_SERVER_VERSION }}
+          SKIP_RELEASE: ${{ needs.constants.outputs.SKIP_RELEASE }}
         with:
           script: |
             const tags = {};
@@ -285,7 +287,8 @@ jobs:
 
             if (
               process.env.REF_TYPE == 'branch' &&
-              process.env.REF_NAME == process.env.LATEST_BRANCH
+              process.env.REF_NAME == process.env.LATEST_BRANCH &&
+              process.env.SKIP_RELEASE != 'true'
             ) {
               const latestSwiftVersion = process.env.DEFAULT_SWIFT_VERSION;
               const latestOSLabel = process.env.DEFAULT_OS_LABEL;
