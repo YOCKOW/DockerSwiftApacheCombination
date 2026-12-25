@@ -122,6 +122,8 @@ jobs:
 
             set +e
             for aURL in ${(f)stalePRs}; do
+              # Leave a comment on the stale PR.
+              # The PR must have been closed already above.
               gh pr comment "$aURL" --body "New PR: $newPRURL"
             done
             set -e
