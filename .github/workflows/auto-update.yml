@@ -122,7 +122,7 @@ jobs:
 
             set +e
             for aURL in ${(f)stalePRs}; do
-              gh pr comment "$aURL" --body "New PR: $newPRURL"
+              gh pr close "$aURL" --comment "New PR: $newPRURL" --delete-branch
             done
             set -e
           }
