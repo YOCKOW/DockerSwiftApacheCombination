@@ -62,6 +62,8 @@ jobs:
               elif [[ "$REF_NAME" == auto-update-** ]]; then
                 echo "::error::Invalid ref: $REF_NAME"
                 exit 1
+              else
+                echo "tag-name-suffixes=" >>"$GITHUB_OUTPUT"
               fi
             ;;
             tag)
@@ -79,7 +81,7 @@ jobs:
           ;;
           pull_request)
             if [[ "${HEAD_REF}" == auto-update-** ]]; then
-              echo "tag-name-suffixes=${HEAD_REF}" >>"$GITHUB_OUTPUT"
+              echo "tag-name-suffixes=" >>"$GITHUB_OUTPUT"
             else
               echo "::error::Unexpected head ref?! (${HEAD_REF})"
             fi
